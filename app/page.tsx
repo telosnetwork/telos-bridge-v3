@@ -1,22 +1,27 @@
+import { BridgeForm } from '@/components/BridgeForm'
+import { Header } from '@/components/Header'
+import { AnimationProvider } from '@/components/AnimationProvider'
+import { PageTransition } from '@/components/PageTransition'
+
 export default function Home() {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-5 py-12">
-      <div className="bg-orb bg-orb-1" aria-hidden="true" />
-      <div className="bg-orb bg-orb-2" aria-hidden="true" />
+    <AnimationProvider>
+      <PageTransition>
+        <main className="min-h-screen relative overflow-hidden touch-manipulation">
+          {/* Background orbs - reduced intensity on mobile for better performance */}
+          <div className="bg-orb bg-orb-1 opacity-60 sm:opacity-100" />
+          <div className="bg-orb bg-orb-2 opacity-40 sm:opacity-100" />
+          <div className="bg-orb bg-orb-3 opacity-50 sm:opacity-100" />
 
-      <div className="relative z-10 w-full max-w-lg rounded-3xl border border-white/10 bg-[#101019]/90 p-8 text-center shadow-2xl sm:p-12">
-        <img src="/telos-logo.svg" alt="Telos" className="mx-auto mb-8 h-14 w-14" />
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-telos-cyan">
-          Telos Bridge
-        </p>
-        <h1 className="mb-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-          Maintenance in progress
-        </h1>
-        <p className="text-base leading-relaxed text-gray-300">
-          The bridge is temporarily unavailable while we perform maintenance.
-          Please check back later.
-        </p>
-      </div>
-    </main>
+          <div className="relative z-10">
+            <Header />
+            <div className="max-w-[560px] mx-auto px-5 sm:px-6 pt-4 sm:pt-8 pb-safe pb-20 sm:pb-24 relative z-10">
+              <BridgeForm />
+            </div>
+          </div>
+        </main>
+      </PageTransition>
+    </AnimationProvider>
   )
 }
+// trigger rebuild
