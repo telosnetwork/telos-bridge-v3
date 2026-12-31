@@ -3,6 +3,7 @@
 // Tested: 1 TLOS Telos→Base successful (tx 0x7da5920b...)
 
 import { parseEther, formatEther, type Address, type Hex, getAddress } from 'viem'
+import { estimateOftGasLimit } from './oft-gas.ts'
 
 // LayerZero V1 Endpoint (same address on all EVM chains)
 const LZ_ENDPOINT: Address = '0x66A71Dcef29A0fFBDBE3c6a460a3B5BC225Cd675'
@@ -357,8 +358,7 @@ export async function executeMstSend(
   const feeWithBuffer = nativeFee + nativeFee / 10n
 
   // ERC20 OFT: msg.value = ONLY LZ fee (not amount + fee)
-  onStatus('Confirm bridge in wallet...')
-  const txHash = await walletClient.writeContract({
+  const sendRequest = {
     address: oftAddress,
     abi: OFT_V1_ABI,
     functionName: 'sendFrom',
@@ -374,10 +374,15 @@ export async function executeMstSend(
       },
     ],
     value: feeWithBuffer,
-    gas: 500000n,
-    chain: undefined,
     account: fromAddress,
-  })
+  }
+
+  onStatus('Estimating source transaction gas...')
+  const gas = await estimateOftGasLimit(
+    () => publicClient.estimateContractGas(sendRequest), fromChain,
+  )
+  onStatus('Confirm bridge in wallet...')
+  const txHash = await walletClient.writeContract({ ...sendRequest, gas, chain: undefined })
 
   onStatus('Transaction submitted, waiting for confirmation...')
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash })
@@ -457,8 +462,7 @@ export async function executeOftSend(
   // NativeOFT from Telos attaches amount + fee. ERC20 OFTs attach only the LZ fee.
   const totalValue = isNativeTlosSource ? amountLD + feeWithBuffer : feeWithBuffer
 
-  onStatus('Confirm in wallet...')
-  const txHash = await walletClient.writeContract({
+  const sendRequest = {
     address: oftAddress,
     abi: OFT_V1_ABI,
     functionName: 'sendFrom',
@@ -474,10 +478,15 @@ export async function executeOftSend(
       },
     ],
     value: totalValue,
-    gas: 500000n,
-    chain: undefined,
     account: fromAddress,
-  })
+  }
+
+  onStatus('Estimating source transaction gas...')
+  const gas = await estimateOftGasLimit(
+    () => publicClient.estimateContractGas(sendRequest), fromChain,
+  )
+  onStatus('Confirm in wallet...')
+  const txHash = await walletClient.writeContract({ ...sendRequest, gas, chain: undefined })
 
   onStatus('Transaction submitted, waiting for confirmation...')
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash })

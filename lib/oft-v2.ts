@@ -3,6 +3,7 @@
 // OFT V2 functions: send(), quoteSend(), quoteOFT()
 
 import { parseUnits, formatUnits, type Address, type Hex, encodeFunctionData, decodeFunctionResult } from 'viem'
+import { estimateOftGasLimit } from './oft-gas.ts'
 
 // LZ V2 Endpoint IDs — verified against LayerZero mainnet metadata
 // https://metadata.layerzero-api.com/v1/metadata/deployments
@@ -570,8 +571,7 @@ export async function executeOftV2Send(
   const value = nativePool ? amountLD + feeWithBuffer : feeWithBuffer
 
   // Execute send
-  onStatus('Confirm bridge in wallet...')
-  const txHash = await walletClient.writeContract({
+  const sendRequest = {
     address: sourceAddress,
     abi: OFT_V2_ABI,
     functionName: 'send',
@@ -589,10 +589,15 @@ export async function executeOftV2Send(
       fromAddress,
     ],
     value,
-    gas: 500000n,
-    chain: undefined,
     account: fromAddress,
-  })
+  }
+
+  onStatus('Estimating source transaction gas...')
+  const gas = await estimateOftGasLimit(
+    () => publicClient.estimateContractGas(sendRequest), fromChain,
+  )
+  onStatus('Confirm bridge in wallet...')
+  const txHash = await walletClient.writeContract({ ...sendRequest, gas, chain: undefined })
 
   onStatus('Transaction submitted, waiting for confirmation...')
   const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash })
