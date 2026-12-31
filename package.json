@@ -8,7 +8,8 @@
     "check": "npm run typecheck && npm run build",
     "route-smoke": "node --no-warnings --experimental-strip-types scripts/route-smoke.ts",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test:oft-gas": "node --no-warnings --experimental-strip-types --test scripts/oft-gas.test.ts"
   },
   "engines": {
     "node": ">=20.0.0"
